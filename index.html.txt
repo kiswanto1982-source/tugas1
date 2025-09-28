@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simulasi Gerak Parabola - Mode Layar</title>
+  <script src="https://unpkg.com/three@0.157.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.157.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    body { margin:0; overflow:hidden; font-family:Arial, sans-serif; }
+    #ui { position:fixed; top:10px; left:10px; z-index:1; background:rgba(0,0,0,0.6); color:#fff; padding:10px; border-radius:8px; }
+    .row { margin-bottom:5px; }
+    input { width:60px; }
+    button { margin:2px; }
+  </style>
+</head>
+<body>
+<div id="ui">
+  <div class="row"><strong>Simulasi Gerak Parabola</strong></div>
+  <div class="row">v₀: <input id="v0" type="number" value="10"> m/s</div>
+  <div class="row">θ: <input id="theta" type="number" value="45">°</div>
+  <div class="row">g: <input id="g" type="number" value="9.81"> m/s²</div>
+  <button id="start">Start</button>
+  <button id="pause">Pause</button>
+  <button id="reset">Reset</button>
+</div>
+<script>
+  let scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,100),renderer=new THREE.WebGLRenderer();
+  renderer.setSize(window.innerWidth,window.innerHeight);document.body.appendChild(renderer.domElement);
+  camera.position.set(0,1,3);
+  let controls=new THREE.OrbitControls(camera,renderer.domElement);
+  let ground=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshBasicMaterial({color:0x444444,side:THREE.DoubleSide}));
+  ground.rotation.x=-Math.PI/2;scene.add(ground);
+  let ball=new THREE.Mesh(new THREE.SphereGeometry(0.1,32,32),new THREE.MeshBasicMaterial({color:0xff0000}));scene.add(ball);
+  let running=false,t=0,vx=0,vy0=0;
+  document.getElementById('start').onclick=()=>{let v0=parseFloat(v0Input.value),th=parseFloat(thetaInput.value)*Math.PI/180;vx=v0*Math.cos(th);vy0=v0*Math.sin(th);running=true;};
+  document.getElementById('pause').onclick=()=>{running=false;};
+  document.getElementById('reset').onclick=()=>{running=false;t=0;ball.position.set(0,0,0);};
+  let v0Input=document.getElementById('v0'),thetaInput=document.getElementById('theta'),gInput=document.getElementById('g');
+  function animate(){requestAnimationFrame(animate);if(running){t+=0.016;let g=parseFloat(gInput.value);let x=vx*t;let y=vy0*t-0.5*g*t*t;if(y<0){y=0;running=false;}ball.position.set(x,y,0);}controls.update();renderer.render(scene,camera);}animate();
+</script>
+</body>
+</html>
